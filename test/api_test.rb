@@ -49,6 +49,33 @@ class ApiTest < Minitest::Test
     assert_equal ["title"], body["errors"].keys
   end
 
+  def test_directory_is_optional
+    send_json :post, "/api/documents", { title: "そのまま" }
+    assert_equal "", body["directory"]
+    send_json :post, "/api/documents", { title: "議事録", directory: "仕事/議事録" }
+    assert_equal "仕事/議事録", body["directory"]
+    path = "/api/documents/#{body['id']}"
+
+    get "/api/documents"
+    assert_equal [["議事録", "仕事/議事録"], ["そのまま", ""]], body.map { |d| d.values_at("title", "directory") }
+
+    send_json :patch, path, { title: "改題" }
+    assert_equal "仕事/議事録", body["directory"]
+    send_json :patch, path, { directory: nil }
+    assert_equal "", body["directory"]
+  end
+
+  def test_directory_is_normalized
+    { " /仕事// 議事録 / " => "仕事/議事録", "仕事／議事録" => "仕事/議事録", " / " => "" }.each do |input, expected|
+      send_json :post, "/api/documents", { title: "メモ", directory: input }
+      assert_equal expected, body["directory"], input.inspect
+    end
+
+    send_json :post, "/api/documents", { title: "メモ", directory: "a" * 201 }
+    assert_equal 422, last_response.status
+    assert_equal ["directory"], body["errors"].keys
+  end
+
   def test_body_html_is_returned_for_a_single_document
     send_json :post, "/api/documents", { title: "メモ", body: "# 見出し" }
     assert_equal "<h1>見出し</h1>\n", body["body_html"]

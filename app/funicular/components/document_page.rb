@@ -1,7 +1,7 @@
 # ドキュメント1件の表示と編集。ふだんは Markdown を HTML で表示し、「編集」でフォームに切り替わる。
 class DocumentPage < Funicular::Component
   def initialize_state
-    { saved: nil, draft: nil, editing: false, errors: nil, message: nil }
+    { saved: nil, draft: nil, directories: [], editing: false, errors: nil, message: nil }
   end
 
   def component_mounted
@@ -17,12 +17,15 @@ class DocumentPage < Funicular::Component
 
   # サーバに保存されている内容。@document は保存に失敗した入力も持つので、表示にはこちらを使う
   def saved_values(document)
-    { title: document.title, body: document.body, html: document.body_html }
+    { title: document.title, directory: document.directory, body: document.body, html: document.body_html }
   end
 
   def handle_edit(_event)
     saved = state[:saved]
-    patch(editing: true, draft: { title: saved[:title], body: saved[:body] }, errors: nil, message: nil)
+    draft = { title: saved[:title], directory: saved[:directory], body: saved[:body] }
+    patch(editing: true, draft: draft, errors: nil, message: nil)
+    # 入力候補に使うだけなので、読み込めなくても編集はそのまま続けられる
+    Document.all { |documents, _error| patch(directories: Document.directories(documents)) if documents }
   end
 
   def handle_cancel(_event)
@@ -62,6 +65,7 @@ class DocumentPage < Funicular::Component
   def render_document
     article do
       h1 { state[:saved][:title] }
+      component(DirectoryPath, directory: state[:saved][:directory]) unless state[:saved][:directory].empty?
       component(MarkdownBody, html: state[:saved][:html])
       div(class: "actions") do
         button(type: "button", onclick: :handle_edit) { "編集" }
@@ -71,8 +75,11 @@ class DocumentPage < Funicular::Component
   end
 
   def render_form
+    component(DirectoryOptions, id: "directories", directories: state[:directories])
     form_for(:draft, on_submit: :handle_update) do |f|
       f.text_field(:title, "aria-label": "タイトル", autocomplete: "off")
+      f.text_field(:directory, placeholder: "ディレクトリ（なくてもOK）", "aria-label": "ディレクトリ",
+                               list: "directories", autocomplete: "off")
       f.textarea(:body, "aria-label": "本文", rows: 20)
       div(class: "actions") do
         f.submit("保存")

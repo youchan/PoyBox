@@ -18,8 +18,14 @@ textarea { font-family: ui-monospace, monospace; }
 
 button { justify-self: start; padding: 0.4rem 1rem; font: inherit; cursor: pointer; }
 
-.documents { list-style: none; padding: 0; }
-.documents a { display: block; padding: 0.5rem 0; border-bottom: 1px solid #8884; }
+.documents, .directories ul { list-style: none; padding: 0; }
+.documents li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; border-bottom: 1px solid #8884; }
+.documents .title { flex: 1 1 auto; padding: 0.5rem 0; }
+.documents li, .directories { overflow-wrap: anywhere; }
+
+.directories ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.directories li a { display: block; padding: 0.25rem 0.75rem; border: 1px solid #8884; border-radius: 1rem; text-decoration: none; }
+.directory-path { font-size: 0.875rem; }
 
 /* .funicular-* は form_for がエラー表示に付けるクラス */
 .error, .funicular-error { color: #dc2626; }
