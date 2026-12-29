@@ -29,12 +29,16 @@ http://localhost:9292 を開く。`app/funicular/` を編集したら、リロ�
 | `app/funicular/models/` | クライアント側のモデル（Object REST Mapper） |
 | `app/funicular/components/` | 画面 |
 | `app/funicular/initializer.rb` | スキーマの読み込みとルーティング |
+| `lib/markdown.rb` | Markdown を安全な HTML に変換する（commonmarker） |
 | `lib/funicular_bundle.rb` | `app/funicular/` を `app.mrb` にコンパイル |
 
 クライアントの `Document` は、起動時に `/api/schema/document` から属性・エンドポイント・
 バリデーションを受け取る。属性を増やすときは、マイグレーションと `Document::ATTRIBUTES` を変えればいい。
 
+本文は Markdown のまま保存し、サーバが `body_html` に変換して返す。本文に書いた HTML タグは
+実行されず、文字として表示される。
+
 ## まだ無いもの
 
 - 認証。公開する前に必要
-- Markdown の HTML 表示、リンク、検索
+- ドキュメント同士のリンク、検索

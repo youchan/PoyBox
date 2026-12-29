@@ -49,6 +49,22 @@ class ApiTest < Minitest::Test
     assert_equal ["title"], body["errors"].keys
   end
 
+  def test_body_html_is_returned_for_a_single_document
+    send_json :post, "/api/documents", { title: "メモ", body: "# 見出し" }
+    assert_equal "<h1>見出し</h1>\n", body["body_html"]
+    path = "/api/documents/#{body['id']}"
+
+    send_json :patch, path, { body: "**太字**", body_html: "<script>" }
+    assert_equal "<p><strong>太字</strong></p>\n", body["body_html"]
+
+    get path
+    assert_equal "**太字**", body["body"]
+    assert_equal "<p><strong>太字</strong></p>\n", body["body_html"]
+
+    get "/api/documents"
+    refute body.first.key?("body_html")
+  end
+
   def test_update_and_destroy
     document = Document.create!(title: "before")
 

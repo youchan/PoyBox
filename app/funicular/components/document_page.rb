@@ -1,24 +1,38 @@
-# ドキュメント1件の表示と編集。
+# ドキュメント1件の表示と編集。ふだんは Markdown を HTML で表示し、「編集」でフォームに切り替わる。
 class DocumentPage < Funicular::Component
   def initialize_state
-    { draft: nil, errors: nil, message: nil }
+    { saved: nil, draft: nil, editing: false, errors: nil, message: nil }
   end
 
   def component_mounted
     Document.find(props[:id]) do |document, error|
       if document
         @document = document
-        patch(draft: { title: document.title, body: document.body })
+        patch(saved: saved_values(document))
       else
         patch(message: error.to_s)
       end
     end
   end
 
+  # サーバに保存されている内容。@document は保存に失敗した入力も持つので、表示にはこちらを使う
+  def saved_values(document)
+    { title: document.title, body: document.body, html: document.body_html }
+  end
+
+  def handle_edit(_event)
+    saved = state[:saved]
+    patch(editing: true, draft: { title: saved[:title], body: saved[:body] }, errors: nil, message: nil)
+  end
+
+  def handle_cancel(_event)
+    patch(editing: false, errors: nil, message: nil)
+  end
+
   def handle_update(attributes)
     @document.update(attributes) do |document, error|
       if document
-        patch(errors: nil, message: "保存しました")
+        patch(saved: saved_values(document), editing: false, errors: nil, message: "保存しました")
       elsif error.is_a?(Funicular::Model::Errors)
         patch(errors: error, message: nil)
       else
@@ -38,15 +52,32 @@ class DocumentPage < Funicular::Component
   def render
     div do
       link_to(routes.root_path) { "← 一覧へ" }
-      if state[:draft]
-        form_for(:draft, on_submit: :handle_update) do |f|
-          f.text_field(:title, "aria-label": "タイトル", autocomplete: "off")
-          f.textarea(:body, "aria-label": "本文", rows: 20)
-          f.submit("保存")
-        end
-        button(type: "button", onclick: :handle_destroy) { "削除" }
+      if state[:saved]
+        state[:editing] ? render_form : render_document
       end
       div(role: "status") { state[:message].to_s }
+    end
+  end
+
+  def render_document
+    article do
+      h1 { state[:saved][:title] }
+      component(MarkdownBody, html: state[:saved][:html])
+      div(class: "actions") do
+        button(type: "button", onclick: :handle_edit) { "編集" }
+        button(type: "button", onclick: :handle_destroy) { "削除" }
+      end
+    end
+  end
+
+  def render_form
+    form_for(:draft, on_submit: :handle_update) do |f|
+      f.text_field(:title, "aria-label": "タイトル", autocomplete: "off")
+      f.textarea(:body, "aria-label": "本文", rows: 20)
+      div(class: "actions") do
+        f.submit("保存")
+        button(type: "button", onclick: :handle_cancel) { "キャンセル" }
+      end
     end
   end
 end
