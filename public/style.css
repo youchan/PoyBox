@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; }
+
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header a { font-size: 1.5rem; font-weight: bold; color: inherit; text-decoration: none; }
+
+form { display: grid; gap: 0.5rem; margin: 1rem 0; }
+
+input, textarea { box-sizing: border-box; width: 100%; padding: 0.5rem; font: inherit; }
+
+textarea { font-family: ui-monospace, monospace; }
+
+button { justify-self: start; padding: 0.4rem 1rem; font: inherit; cursor: pointer; }
+
+.documents { list-style: none; padding: 0; }
+.documents a { display: block; padding: 0.5rem 0; border-bottom: 1px solid #8884; }
+
+/* .funicular-* は form_for がエラー表示に付けるクラス */
+.error, .funicular-error { color: #dc2626; }
+.funicular-field-error { border-color: #dc2626; }
