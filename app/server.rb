@@ -64,7 +64,7 @@ module PoyBox
     end
 
     # --- REST API ---
-    get("/api/documents") { json Document.order(updated_at: :desc, id: :desc) }
+    get("/api/documents") { json Document.order(updated_at: :desc, id: :desc).as_json(list: true) }
     get("/api/documents/:id") { json find_document }
     post("/api/documents") { save Document.new(document_params), 201 }
 

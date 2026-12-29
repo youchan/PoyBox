@@ -24,3 +24,16 @@ button { justify-self: start; padding: 0.4rem 1rem; font: inherit; cursor: point
 /* .funicular-* は form_for がエラー表示に付けるクラス */
 .error, .funicular-error { color: #dc2626; }
 .funicular-field-error { border-color: #dc2626; }
+
+.actions { display: flex; gap: 0.5rem; margin: 1rem 0; }
+
+/* Markdown の表示 */
+.markdown { overflow-wrap: anywhere; }
+.markdown img { max-width: 100%; }
+.markdown pre { overflow-x: auto; padding: 0.75rem; background: #8882; border-radius: 0.25rem; }
+.markdown code { font-family: ui-monospace, monospace; }
+.markdown :not(pre) > code { padding: 0.1em 0.3em; background: #8882; border-radius: 0.25rem; }
+.markdown blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 4px solid #8884; }
+.markdown table { display: block; overflow-x: auto; border-collapse: collapse; }
+.markdown th, .markdown td { padding: 0.25rem 0.75rem; border: 1px solid #8884; }
+.markdown input[type="checkbox"] { width: auto; }
