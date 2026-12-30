@@ -4,7 +4,7 @@ namespace :db do
   desc "マイグレーションを実行する"
   task :migrate do
     require_relative "config/environment"
-    ActiveRecord::MigrationContext.new(File.join(PoyBox::ROOT, "db", "migrate")).migrate
+    PoyBox.migrations.migrate
   end
 end
 

@@ -6,7 +6,7 @@ require "minitest/autorun"
 require "rack/test"
 
 ActiveRecord::Migration.verbose = false
-ActiveRecord::MigrationContext.new(File.join(PoyBox::ROOT, "db", "migrate")).migrate
+PoyBox.migrations.migrate
 
 class ApiTest < Minitest::Test
   include Rack::Test::Methods

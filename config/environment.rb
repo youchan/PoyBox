@@ -9,6 +9,10 @@ module PoyBox
   def self.database_path
     ENV["POYBOX_DATABASE"] || File.join(ROOT, "db", "#{ENV['APP_ENV']}.sqlite3")
   end
+
+  def self.migrations
+    ActiveRecord::MigrationContext.new(File.join(ROOT, "db", "migrate"))
+  end
 end
 
 ActiveRecord.default_timezone = :utc
