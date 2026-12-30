@@ -16,7 +16,7 @@ bundle exec rackup
 ```
 
 http://localhost:9292 を開く。`app/funicular/` を編集したら、リロードするだけで再コンパイルされる。
-サーバ側のコードを編集したら、再起動が必要。
+サーバ側のコードを編集したら、再起動が必要。`git pull` のあとは `bundle exec rake db:migrate` も実行する。
 
 テストは `bundle exec rake test`。
 
@@ -34,6 +34,10 @@ http://localhost:9292 を開く。`app/funicular/` を編集したら、リロ�
 
 クライアントの `Document` は、起動時に `/api/schema/document` から属性・エンドポイント・
 バリデーションを受け取る。属性を増やすときは、マイグレーションと `Document::ATTRIBUTES` を変えればいい。
+
+ディレクトリ（`directory`）は任意で、空文字なら指定なし。`仕事/議事録` のように `/` で区切ると階層になる。
+ディレクトリだけのデータは無く、ドキュメントの `directory` から一覧を組み立てる。中身が無くなれば消える。
+トップページにはディレクトリの有無に関係なく全部並び、`/?directory=仕事` でそのディレクトリ以下に絞り込む。
 
 本文は Markdown のまま保存し、サーバが `body_html` に変換して返す。本文に書いた HTML タグは
 実行されず、文字として表示される。
