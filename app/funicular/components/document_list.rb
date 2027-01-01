@@ -77,7 +77,7 @@ class DocumentList < Funicular::Component
     ul(class: "documents") do
       documents.select { |document| document.in_directory?(current_directory) }.each do |document|
         li(key: document.id) do
-          link_to(routes.document_path(document), class: "title") { document.title }
+          link_to(routes.document_path(id: document.id), class: "title") { document.title }
           component(DirectoryPath, directory: document.directory) unless document.directory.empty?
         end
       end

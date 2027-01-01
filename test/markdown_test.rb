@@ -1,8 +1,4 @@
-ENV["APP_ENV"] = "test"
-ENV["POYBOX_DATABASE"] ||= ":memory:"
-
-require_relative "../config/environment"
-require "minitest/autorun"
+require_relative "test_helper"
 
 class MarkdownTest < Minitest::Test
   def html(text) = Markdown.to_html(text)
