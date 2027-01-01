@@ -42,12 +42,12 @@ module PoyBox
       end
 
       def find_document
-        Document.find_by(id: params[:id]) || halt(json({ error: "document not found" }, 404))
+        Document.find(params[:splat].first) || halt(json({ error: "document not found" }, 404))
       end
     end
 
     # --- Object REST Mapper 用のスキーマ ---
-    # Funicular.load_schemas が起動時に取りに来る。バリデーションは ActiveRecord の
+    # Funicular.load_schemas が起動時に取りに来る。バリデーションは Document の
     # 定義から自動で入る。Rails のルートが無いので endpoints は手で書く。
     get "/api/schema/document" do
       json Funicular::Schema.build(
@@ -64,18 +64,19 @@ module PoyBox
     end
 
     # --- REST API ---
-    get("/api/documents") { json Document.order(updated_at: :desc, id: :desc).as_json(list: true) }
-    get("/api/documents/:id") { json find_document }
+    # id は "仕事/議事録/メモ" のようなパス。%2F は rack-protection が / に戻すので、* で受ける
+    get("/api/documents") { json Document.all.map { |document| document.as_json(list: true) } }
+    get("/api/documents/*") { json find_document }
     post("/api/documents") { save Document.new(document_params), 201 }
 
-    patch "/api/documents/:id" do
+    patch "/api/documents/*" do
       document = find_document
       document.assign_attributes(document_params)
       save document, 200
     end
 
-    delete "/api/documents/:id" do
-      find_document.destroy!
+    delete "/api/documents/*" do
+      find_document.destroy
       status 204
     end
 
@@ -92,7 +93,7 @@ module PoyBox
 
     # --- 画面 ---
     # URL の解釈は app/funicular/initializer.rb のルータに任せ、同じ HTML を返す
-    ["/", "/documents/:id"].each do |path|
+    ["/", "/documents"].each do |path|
       get path do
         settings.bundle.path # コンパイルエラーをこのページで見せる
         erb :index

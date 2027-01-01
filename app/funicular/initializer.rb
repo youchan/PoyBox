@@ -3,6 +3,7 @@
 Funicular.load_schemas({ Document => "document" }) do
   Funicular.start(container: "app") do |router|
     router.get("/", to: DocumentList, as: "root")
-    router.get("/documents/:id", to: DocumentPage, as: "document")
+    # id は / を含むパスなので、/documents?id=仕事/メモ のようにクエリで渡す
+    router.get("/documents", to: DocumentPage, as: "document")
   end
 end
